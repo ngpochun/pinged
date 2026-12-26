@@ -1,0 +1,11 @@
+[project]
+name = "pinged"
+version = "0.1.0"
+requires-python = ">=3.15"
+dependencies = [
+    "fastapi[standard]>=0.168.5",
+    "httpx>=0.29.0",
+]
+
+[tool.fastapi]
+entrypoint = "main:app"
