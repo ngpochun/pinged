@@ -28,14 +28,15 @@ print(type(metadata), len(metadata))
 
 def parse_job(job: dict) -> Job:
     return Job(
-        job_id = job["id"],
-        company = job["company_name"],
-        title = job["title"],
-        employment_type = job["metadata"][0]["value"],
-        location = job["location"]["name"],
-        url = job["absolute_url"],
+        job_id=str(job["id"]),
+        company=job["company_name"],
+        title=job["title"],
+        employment_type=job["metadata"][0]["value"],
+        location=job["location"]["name"],
+        abs_url=job["absolute_url"],
         posted_at=datetime.fromisoformat(job["first_published"]),
         updated_at=datetime.fromisoformat(job["updated_at"]),
+        source="greenhouse",
     )    
 
 def fetch(board_token: str) -> list[Job]:

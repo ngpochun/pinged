@@ -8,6 +8,7 @@ class Job:
     title: str
     employment_type: str
     location: str
-    url: str
+    abs_url: str
     posted_at: datetime
-    updated_at: datetime
+    updated_at: datetime | None
+    source: str
