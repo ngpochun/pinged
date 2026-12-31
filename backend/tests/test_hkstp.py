@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 
+import pytest
 from app.fetchers import hkstp
 
 def make_raw_jobs(job_id: int) -> dict:
@@ -24,3 +25,15 @@ def test_parse_job():
     assert job.location == "Hong Kong, Singapore"
     assert job.posted_at == datetime(2026, 12, 30, 8, 55, 39, tzinfo=timezone.utc)
 
+@pytest.mark.parametrize(
+    "ids, expected", 
+    [
+        ([24], "Hong Kong"),
+        ([24, 44], "Hong Kong, Singapore"),
+        ([999], "Refer to posting"),
+        ([], "Not listed"),
+        (None, "Not listed"),
+    ]
+)
+def test_ids_to_names_location(ids, expected):
+    assert hkstp._ids_to_names(ids, hkstp.LOCATIONS, "test") == expected

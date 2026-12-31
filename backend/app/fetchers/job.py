@@ -6,9 +6,9 @@ class Job:
     job_id: str
     company: str
     title: str
-    employment_type: str
     location: str
+    employment_type: str
     abs_url: str
     posted_at: datetime
-    updated_at: datetime | None
     source: str
+    updated_at: datetime | None = None

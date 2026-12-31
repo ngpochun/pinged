@@ -3,6 +3,8 @@ import httpx
 
 from app.fetchers.job import Job
 
+import logging
+
 # Example
 """
 url = "https://talentapi.hkstp.org/api/position"
@@ -49,21 +51,30 @@ LOCATIONS = {
 
 URL = "https://talentapi.hkstp.org/api/position"
 PER_PAGE = 100
+logger = logging.getLogger(__name__)
 
-def _ids_to_names(ids: list[int] | None, lookup: dict[int, str]) -> str:
+def _ids_to_names(ids: list[int] | None, lookup: dict[int, str], label: str) -> str:
     if not ids:
-        return ""
+        logger.warning("%s: no ids", label)
+        return "Not listed"
 
-    names = [lookup.get(i, f"Unknown id: {i}") for i in ids]
-    return ", ".join(names)
+    names = []
+
+    for i in ids:
+        if i in lookup:
+            names.append(lookup.get(i))
+        else:
+            logger.warning("%s: unknown id %s", label, i)
+
+    return ", ".join(names) or "Refer to posting"
 
 def parse_job(job: dict) -> Job:
     return Job(
         job_id=str(job["id"]),
         company=job["company"]["company_name"],
         title=job["job_title"],
-        employment_type=JOB_LEVELS.get(job["job_level_id"], "Unknown job level"),
-        location=_ids_to_names(job["location_id"], LOCATIONS),
+        employment_type=_ids_to_names([job["job_level_id"]], JOB_LEVELS, f"HKSTP job {job["id"]} employment_type"),
+        location=_ids_to_names(job["location_id"], LOCATIONS, f"HKSTP job {job["id"]} location"),
         abs_url=f"https://talentjobseeker.hkstp.org/job/{job["id"]}/{job["slug"]}",
         posted_at=datetime.fromisoformat(job["publish_at"]),
         updated_at=None,
@@ -76,7 +87,6 @@ def _fetch_page(client: httpx.Client, page: int) -> dict:
     return response.json()
 
 def fetch() -> list[Job]:
-    """Fetch every HKSTP job, one page at a time."""
     postings = []
     page = 1
 
