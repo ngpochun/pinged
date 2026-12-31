@@ -37,3 +37,30 @@ def test_parse_job():
 )
 def test_ids_to_names_location(ids, expected):
     assert hkstp._ids_to_names(ids, hkstp.LOCATIONS, "test") == expected
+
+@pytest.mark.parametrize(
+    "field, value",
+    [
+        ("company", {}),
+        ("company", None),
+        ("publish_at", "abc"),
+        
+    ],
+)
+def test_fetch_skips_broken_jobs(monkeypatch, field, value):
+
+    broken = make_raw_jobs(2)
+    broken[field] = value
+
+    def fake_fetch_page(client, page):
+
+        return {  
+            "data": [make_raw_jobs(1), broken, make_raw_jobs(3)],
+            "meta": {"last_page": 1},
+        }
+
+    monkeypatch.setattr(hkstp, "_fetch_page", fake_fetch_page)
+
+    jobs = hkstp.fetch()
+
+    assert [job.job_id for job in jobs] == ["1", "3"]

@@ -69,6 +69,7 @@ def _ids_to_names(ids: list[int] | None, lookup: dict[int, str], label: str) -> 
     return ", ".join(names) or "Refer to posting"
 
 def parse_job(job: dict) -> Job:
+    
     return Job(
         job_id=str(job["id"]),
         company=job["company"]["company_name"],
@@ -96,7 +97,10 @@ def fetch() -> list[Job]:
             data = _fetch_page(client, page)
 
             for job in data["data"]:
-                postings.append(parse_job(job))
+                try:
+                    postings.append(parse_job(job))
+                except (KeyError, TypeError, ValueError) as error:
+                    logger.warning("HKSTP job %s skipped: %r", job.get("id"), error)
             
             if page >= data["meta"]["last_page"]:
                 break
