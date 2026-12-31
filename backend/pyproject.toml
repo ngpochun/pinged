@@ -10,4 +10,12 @@ dependencies = [
 [tool.fastapi]
 entrypoint = "app.main:app"
 
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest]
+pythonpath = ["."]
+
 
