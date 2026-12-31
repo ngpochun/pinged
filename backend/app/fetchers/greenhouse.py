@@ -1,6 +1,7 @@
 from datetime import datetime
 import httpx
-from fetchers.job import Job
+
+from app.fetchers.job import Job
 
 #Example
 """
