@@ -1,6 +1,7 @@
 from fastapi import FastAPI
-from fetchers import hkstp
-from fetchers.job import Job
+
+from app.fetchers import hkstp
+from app.fetchers.job import Job
 
 app = FastAPI()
 
