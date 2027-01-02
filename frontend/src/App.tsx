@@ -1,4 +1,10 @@
-const jobs = [
+type Job = {
+  job_id: string
+  title: string
+  company: string
+}
+
+const jobs: Job[] = [
   { job_id: '1', title: 'Software Developer Intern', company: 'Acme' },
   { job_id: '2', title: 'Backend Engineer Intern', company: 'Example Ltd' },
 ]
